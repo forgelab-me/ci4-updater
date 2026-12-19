@@ -4,6 +4,10 @@
 #
 # Publishing turns "## [Unreleased]" in CHANGELOG.md into "## [X.Y.Z] - date", commits and
 # tags vX.Y.Z, creates the GitHub release.
+#
+# It pushes with a GitHub App token (client id in the RELEASE_APP_CLIENT_ID variable, key in
+# the RELEASE_APP_KEY secret): the rulesets of the repository only let that app create the
+# tag and push the release commit, the workflow token cannot.
 name: Release
 
 on:
@@ -28,20 +32,27 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write   # changelog commit, tag, release
-  checks: read      # make sure CI is green
-  statuses: read
+  contents: read
 
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
+      - name: Get a token that may push the release commit and the tag
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_KEY }}
+
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          token: ${{ steps.app.outputs.token }}
 
       - uses: forgelab-me/.github/actions/release@v1
         with:
           bump: ${{ inputs.bump }}
           version: ${{ inputs.version }}
           dry-run: ${{ inputs.dry-run }}
+          token: ${{ steps.app.outputs.token }}
