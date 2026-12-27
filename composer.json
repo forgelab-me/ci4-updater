@@ -29,7 +29,7 @@
         "codeigniter4/framework": "^4.4"
     },
     "require-dev": {
-        "phpunit/phpunit": "^10.5 || ^11.0"
+        "phpunit/phpunit": "^10.5 || ^11.0 || ^13.0"
     },
     "suggest": {
         "codeigniter4/shield": "To protect the admin routes with group/permission-based authorization if you don't already have an auth system in place — see the Security section in the README."
